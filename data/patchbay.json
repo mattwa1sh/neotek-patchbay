@@ -1,0 +1,500 @@
+{
+  "version": 1,
+  "bay": {
+    "name": "Neotek patchbay",
+    "jacksPerRow": 28
+  },
+  "settings": {
+    "pitch": 0.375,
+    "stripLength": 10.375,
+    "stripHeight": 0.19,
+    "firstJack": 0.1875,
+    "cornerRadius": 0.095,
+    "titleSize": 4.6,
+    "labelSize": 4.6,
+    "font": "Helvetica Neue, Helvetica, Arial, sans-serif",
+    "dividers": true,
+    "page": {
+      "width": 8.5,
+      "height": 11,
+      "marginX": 0.3,
+      "marginY": 0.3125,
+      "gap": 0.06,
+      "nudgeX": 0,
+      "nudgeY": 0,
+      "outline": true,
+      "jackTicks": false,
+      "skipSlots": 0,
+      "scaleBar": true
+    }
+  },
+  "gear": [
+    {
+      "id": "furman-hp",
+      "name": "Furman headphone system",
+      "short": "FURMAN HEADPHONE",
+      "category": "Monitoring",
+      "ins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "L",
+        "R"
+      ],
+      "outs": [],
+      "location": "",
+      "notes": ""
+    },
+    {
+      "id": "lynx",
+      "name": "Pro Tools Lynx interface",
+      "short": "PT LYNX",
+      "category": "Interface",
+      "ins": [],
+      "outs": [
+        "26",
+        "27",
+        "28"
+      ],
+      "location": "",
+      "notes": ""
+    }
+  ],
+  "rows": [
+    {
+      "id": "r1",
+      "name": "Row 1",
+      "jacks": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "groups": [
+        {
+          "start": 1,
+          "end": 24,
+          "title": "MULTITRACK TAPE MACHINE OUTPUTS",
+          "kind": "normal"
+        },
+        {
+          "start": 25,
+          "end": 28,
+          "title": "MULT X",
+          "kind": "mult"
+        }
+      ],
+      "print": true,
+      "notes": ""
+    },
+    {
+      "id": "r2",
+      "name": "Row 2",
+      "jacks": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28"
+      ],
+      "groups": [
+        {
+          "start": 1,
+          "end": 28,
+          "title": "CHANNEL LINE INPUTS",
+          "kind": "normal"
+        }
+      ],
+      "print": true,
+      "notes": ""
+    },
+    {
+      "id": "r3",
+      "name": "Row 3",
+      "jacks": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "groups": [
+        {
+          "start": 1,
+          "end": 24,
+          "title": "CONSOLE MULTITRACK BUS OUTPUTS",
+          "kind": "normal"
+        },
+        {
+          "start": 25,
+          "end": 28,
+          "title": "MULT",
+          "kind": "mult"
+        }
+      ],
+      "print": true,
+      "notes": ""
+    },
+    {
+      "id": "r4",
+      "name": "Row 4",
+      "jacks": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28"
+      ],
+      "groups": [
+        {
+          "start": 1,
+          "end": 28,
+          "title": "MICROPHONE INPUTS",
+          "kind": "normal"
+        }
+      ],
+      "print": true,
+      "notes": ""
+    },
+    {
+      "id": "r5",
+      "name": "Row 5",
+      "jacks": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28"
+      ],
+      "groups": [
+        {
+          "start": 1,
+          "end": 28,
+          "title": "INPUTS OF MICROPHONE PREAMPS",
+          "kind": "normal"
+        }
+      ],
+      "print": true,
+      "notes": ""
+    },
+    {
+      "id": "r6",
+      "name": "Row 6",
+      "jacks": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14"
+      ],
+      "groups": [
+        {
+          "start": 1,
+          "end": 14,
+          "title": "CHANNEL DIRECT OUTPUTS",
+          "kind": "normal"
+        },
+        {
+          "start": 15,
+          "end": 28,
+          "title": "AUXILIARY GEAR INPUTS",
+          "kind": "normal"
+        }
+      ],
+      "print": true,
+      "notes": ""
+    },
+    {
+      "id": "r7",
+      "name": "Row 7",
+      "jacks": [
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "1",
+        "2",
+        "3",
+        "4",
+        "L",
+        "R",
+        "IN",
+        "OUT",
+        "1",
+        "2",
+        "25",
+        "26",
+        "27",
+        "28"
+      ],
+      "groups": [
+        {
+          "start": 1,
+          "end": 14,
+          "title": "CHANNEL DIRECT OUTPUTS",
+          "kind": "normal"
+        },
+        {
+          "start": 15,
+          "end": 20,
+          "title": "FURMAN HEADPHONE",
+          "kind": "normal",
+          "gear": "furman-hp",
+          "io": "in"
+        },
+        {
+          "start": 21,
+          "end": 22,
+          "title": "PRO TOOLS SYNC",
+          "kind": "normal"
+        },
+        {
+          "start": 23,
+          "end": 24,
+          "title": "KSCOPE",
+          "kind": "normal"
+        },
+        {
+          "start": 25,
+          "end": 25,
+          "title": "",
+          "kind": "normal"
+        },
+        {
+          "start": 26,
+          "end": 28,
+          "title": "PT LYNX OUT",
+          "kind": "normal",
+          "gear": "lynx",
+          "io": "out"
+        }
+      ],
+      "print": true,
+      "notes": ""
+    },
+    {
+      "id": "r8",
+      "name": "Row 8",
+      "jacks": [
+        "AL",
+        "AR",
+        "BL",
+        "BR",
+        "1",
+        "2",
+        "1",
+        "2",
+        "1",
+        "2",
+        "3",
+        "4",
+        "1L",
+        "1R",
+        "2L",
+        "2R",
+        "3L",
+        "3R",
+        "4L",
+        "4R",
+        "1L",
+        "1R",
+        "2L",
+        "2R",
+        "3L",
+        "3R",
+        "4L",
+        "4R"
+      ],
+      "groups": [
+        {
+          "start": 1,
+          "end": 4,
+          "title": "RM AMP IN",
+          "kind": "pairs"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "title": "CUE SEND",
+          "kind": "normal"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "title": "ECHO SEND",
+          "kind": "normal"
+        },
+        {
+          "start": 9,
+          "end": 12,
+          "title": "ECHO CHAMBER OUT",
+          "kind": "normal"
+        },
+        {
+          "start": 13,
+          "end": 20,
+          "title": "CONSOLE 2-MIX OUTPUTS",
+          "kind": "pairs"
+        },
+        {
+          "start": 21,
+          "end": 28,
+          "title": "2-TRACK TAPE MACHINE OUTPUTS",
+          "kind": "pairs"
+        }
+      ],
+      "print": true,
+      "notes": ""
+    }
+  ]
+}

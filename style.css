@@ -1,0 +1,84 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; color: #222; background: #eceae4; }
+button, .btn { font: inherit; padding: 4px 10px; border: 1px solid #aaa; border-radius: 4px; background: #fff; cursor: pointer; display: inline-block; }
+button:hover, .btn:hover { background: #f4f4f4; }
+button.danger { color: #a00; border-color: #d99; }
+input, select, textarea { font: inherit; padding: 3px 5px; border: 1px solid #bbb; border-radius: 3px; background: #fff; }
+input[type=number] { width: 70px; }
+label { white-space: nowrap; }
+
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: #1d1d1d; color: #eee; }
+.top h1 { font-size: 15px; margin: 0 12px 0 0; }
+.top button, .top .btn { background: #333; color: #eee; border-color: #555; }
+#tabs button.on { background: #e9e1c7; color: #111; }
+.spacer { flex: 1; }
+#status { font-size: 12px; color: #9c9; }
+#status.warn { color: #fc6; }
+
+.tab { display: none; padding: 16px; gap: 16px; align-items: flex-start; }
+.tab.on { display: flex; }
+.panel { background: #fff; border: 1px solid #ccc; border-radius: 6px; padding: 12px 14px; }
+.panel.wide { flex: 1; }
+.panel h2 { font-size: 14px; margin: 0 0 8px; }
+.panel h3 { font-size: 12px; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .04em; color: #666; }
+.bar { display: flex; gap: 8px; margin-bottom: 10px; }
+
+/* Bay view */
+.bay-wrap { flex: 1; min-width: 0; }
+.bay { background: #1b1b1b; border: 10px solid #9a6a35; border-radius: 4px; padding: 10px 14px; }
+.bay-row { cursor: pointer; padding: 2px 4px; border-radius: 3px; border: 2px solid transparent; }
+.bay-row:hover { border-color: #555; }
+.bay-row.sel { border-color: #f5c542; }
+.bay-row svg { display: block; width: 100%; height: auto; }
+.bay-row .rowname { color: #888; font-size: 10px; }
+.bay-row.noprint .strip-svg { opacity: .45; }
+.bay-actions { margin-top: 8px; }
+
+#row-editor { width: 470px; flex: none; max-height: calc(100vh - 80px); overflow: auto; position: sticky; top: 60px; }
+.groups { width: 100%; border-collapse: collapse; }
+.groups td, .groups th { padding: 2px 3px; text-align: left; font-weight: normal; vertical-align: top; }
+.groups th { color: #777; font-size: 11px; }
+.groups input[type=number] { width: 44px; }
+.groups input.title { width: 100%; min-width: 120px; }
+.groups .gsub { padding-bottom: 8px; border-bottom: 1px solid #eee; }
+.groups .gsub button { padding: 1px 6px; font-size: 11px; }
+.jacks { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.jack { display: flex; flex-direction: column; font-size: 10px; color: #888; border-top: 3px solid transparent; padding-top: 2px; }
+.jack input { width: 100%; }
+.row-meta { display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: center; }
+.row-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+
+/* Gear */
+.gear-table { width: 100%; border-collapse: collapse; }
+.gear-table th { text-align: left; font-size: 11px; color: #777; font-weight: normal; padding: 4px; border-bottom: 1px solid #ddd; }
+.gear-table td { padding: 4px; border-bottom: 1px solid #eee; vertical-align: top; }
+.gear-table input, .gear-table textarea { width: 100%; }
+.gear-table textarea { min-height: 26px; resize: vertical; }
+.gear-table .used { font-size: 11px; color: #555; }
+
+/* Print */
+#print-controls { width: 330px; flex: none; position: sticky; top: 60px; }
+.queue { list-style: none; margin: 0; padding: 0; }
+.queue li { display: flex; gap: 6px; align-items: center; padding: 2px 0; }
+.queue li .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.queue input[type=number] { width: 44px; }
+.pages { flex: 1; display: flex; flex-wrap: wrap; gap: 16px; }
+.page { background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.25); }
+.page svg { display: block; }
+.hint { color: #666; font-size: 12px; }
+
+/* Settings */
+.settings-grid { display: grid; grid-template-columns: 220px 120px 1fr; gap: 6px 12px; align-items: center; max-width: 900px; }
+.settings-grid .help { color: #777; font-size: 12px; }
+.settings-grid h3 { grid-column: 1 / -1; }
+
+@media print {
+  @page { size: letter portrait; margin: 0; }
+  body { background: #fff; }
+  .top, #tab-bay, #tab-gear, #tab-settings, #print-controls { display: none !important; }
+  #tab-print { display: block !important; padding: 0; }
+  .pages { display: block; }
+  .page { box-shadow: none; break-after: page; page-break-after: always; }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+  .page svg { width: 8.5in !important; height: 11in !important; }
+}

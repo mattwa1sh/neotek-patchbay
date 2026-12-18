@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patchbay labels</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Patchbay labels</h1>
+  <nav id="tabs">
+    <button data-tab="bay" class="on">Bay</button>
+    <button data-tab="gear">Gear</button>
+    <button data-tab="print">Print</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+  <div class="spacer"></div>
+  <span id="status"></span>
+  <button id="download">Download JSON</button>
+  <label class="btn">Import JSON<input id="import" type="file" accept=".json,application/json" hidden></label>
+</header>
+
+<main>
+  <section id="tab-bay" class="tab on">
+    <div class="bay-wrap">
+      <div id="bay" class="bay"></div>
+      <div class="bay-actions"><button id="add-row">+ Add row</button></div>
+    </div>
+    <aside id="row-editor" class="panel"></aside>
+  </section>
+
+  <section id="tab-gear" class="tab">
+    <div class="panel wide">
+      <div class="bar"><button id="add-gear">+ Add gear</button>
+        <input id="gear-filter" placeholder="Filter…"></div>
+      <div id="gear-list"></div>
+    </div>
+  </section>
+
+  <section id="tab-print" class="tab">
+    <aside id="print-controls" class="panel"></aside>
+    <div id="pages" class="pages"></div>
+  </section>
+
+  <section id="tab-settings" class="tab">
+    <div id="settings" class="panel wide"></div>
+  </section>
+</main>
+
+<script src="render.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
