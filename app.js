@@ -1,6 +1,6 @@
 // Patchbay label editor.
 let data = null;
-let selected = 0;          // index of selected row
+let selected = 0;          // index of selected panel (pair of rows)
 let onDisk = true;         // false when the local server isn't reachable
 let saveTimer = null;
 const printQueue = {};     // rowId -> copies
@@ -46,6 +46,7 @@ function normalize() {
     while (r.jacks.length < n) r.jacks.push('');
     r.jacks.length = n;
     r.groups = r.groups || [];
+    r.title = r.title || '';
   }
   data.gear = data.gear || [];
 }
@@ -63,7 +64,7 @@ function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     try {
-      const r = await fetch('/api/data', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const r = await fetch('/api/data', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data, (k, v) => k.startsWith('_') ? undefined : v) });
       if (!r.ok) throw new Error(r.status);
       status('Saved');
     } catch (e) {
@@ -89,116 +90,91 @@ function renderAll() {
 }
 
 // ---------- bay ----------
+// A panel is two rows: top (even index) and bottom (odd index).
+const panelCount = () => Math.ceil(data.rows.length / 2);
+
 function drawBay() {
   const bay = $('#bay');
   bay.innerHTML = '';
-  data.rows.forEach((row, i) => {
-    const el = h('div', { class: 'bay-row' + (i === selected ? ' sel' : '') + (printQueue[row.id] ? '' : ' noprint'), onclick: () => { selected = i; drawBay(); drawRowEditor(); } },
-      h('div', { class: 'rowname' }, row.name || `Row ${i + 1}`));
-    el.insertAdjacentHTML('beforeend', renderBayRow(row, S()));
-    bay.append(el);
-  });
+  for (let p = 0; p < panelCount(); p++) {
+    const panel = h('div', { class: 'bay-panel' + (p === selected ? ' sel' : ''), onclick: () => { selected = p; drawBay(); drawRowEditor(); } },
+      h('div', { class: 'rowname' }, `Panel ${p + 1}`));
+    for (const row of data.rows.slice(p * 2, p * 2 + 2)) {
+      const el = h('div', { class: 'bay-row' + (printQueue[row.id] ? '' : ' noprint') });
+      el.insertAdjacentHTML('beforeend', renderBayRow(row, S()));
+      panel.append(el);
+    }
+    bay.append(panel);
+  }
+}
+
+function newRow(i) {
+  const n = data.bay.jacksPerRow;
+  return { id: uid('r'), name: `Row ${i}`, title: '', jacks: Array.from({ length: n }, (_, k) => String(k + 1)), groups: [], print: true, notes: '' };
 }
 
 $('#add-row').addEventListener('click', () => {
-  const n = data.bay.jacksPerRow;
-  const row = { id: uid('r'), name: `Row ${data.rows.length + 1}`, jacks: Array.from({ length: n }, (_, i) => String(i + 1)), groups: [{ start: 1, end: n, title: '', kind: 'normal' }], print: true, notes: '' };
-  data.rows.push(row);
-  printQueue[row.id] = 1;
-  selected = data.rows.length - 1;
+  if (data.rows.length % 2) data.rows.push(newRow(data.rows.length + 1));
+  data.rows.push(newRow(data.rows.length + 1), newRow(data.rows.length + 2));
+  data.rows.forEach(r => { if (!(r.id in printQueue)) printQueue[r.id] = 1; });
+  selected = panelCount() - 1;
   rebuild();
 });
-
-function groupColorOf(row, jack) {
-  const gi = row.groups.findIndex(g => jack >= g.start && jack <= g.end);
-  return gi < 0 ? 'transparent' : GROUP_COLORS[gi % GROUP_COLORS.length];
-}
 
 function drawRowEditor() {
   const ed = $('#row-editor');
   ed.innerHTML = '';
-  const row = data.rows[selected];
-  if (!row) { ed.append(h('p', { class: 'hint' }, 'No rows yet.')); return; }
-  const n = data.bay.jacksPerRow;
+  if (!data.rows.length) { ed.append(h('p', { class: 'hint' }, 'No panels yet.')); return; }
+  selected = Math.min(selected, panelCount() - 1);
+  const rows = data.rows.slice(selected * 2, selected * 2 + 2);
 
-  ed.append(h('h2', {}, `Editing: ${row.name || 'Row ' + (selected + 1)}`));
-  ed.append(h('div', { class: 'row-meta' },
-    'Name', h('input', { value: row.name, oninput: e => { row.name = e.target.value; change(); } }),
-    'Notes', h('input', { value: row.notes || '', placeholder: 'Anything you want to remember about this row', oninput: e => { row.notes = e.target.value; save(); } }),
+  ed.append(h('div', { class: 'ed-head' },
+    h('h2', {}, `Panel ${selected + 1}`),
+    h('button', { disabled: selected === 0, onclick: () => { selected--; drawBay(); drawRowEditor(); } }, '←'),
+    h('button', { disabled: selected === panelCount() - 1, onclick: () => { selected++; drawBay(); drawRowEditor(); } }, '→'),
   ));
+  rows.forEach((row, k) => ed.append(rowBlock(row, k === 0 ? 'Top' : 'Bottom')));
+}
 
-  // groups
-  ed.append(h('h3', {}, 'Sections'));
-  const tbl = h('table', { class: 'groups' },
-    h('tr', {}, h('th', {}, ''), h('th', {}, 'From'), h('th', {}, 'To'), h('th', {}, 'Title'), h('th', {}, 'Style')));
+function rowBlock(row, which) {
+  const n = data.bay.jacksPerRow;
+  const block = h('div', { class: 'row-block' });
+  block.append(h('div', { class: 'row-label' },
+    h('span', { class: 'which' }, which),
+    h('input', { class: 'label-input', value: row.title || '', placeholder: 'Label (e.g. MICROPHONE INPUTS)', oninput: e => { row.title = e.target.value; change(); } }),
+  ));
+  const grid = h('div', { class: 'jack-grid', style: `grid-template-columns: repeat(${n}, 1fr)` });
+  row.jacks.forEach((label, i) => grid.append(h('label', { class: 'jack' }, String(i + 1),
+    h('input', { value: label, oninput: e => { row.jacks[i] = e.target.value; change(); } }))));
+  block.append(grid);
+  block.append(sectionsEditor(row));
+  return block;
+}
+
+// Optional: split a row into several labeled sections (e.g. 1–14 / 15–28).
+function sectionsEditor(row) {
+  const n = data.bay.jacksPerRow;
+  const det = h('details', { class: 'sections', open: row._open || false, ontoggle: e => { row._open = e.target.open; } },
+    h('summary', {}, row.groups.length
+      ? `Sections: ${row.groups.map(g => `${g.title || '(blank)'} ${g.start}–${g.end}`).join(' · ')}`
+      : 'Split into sections…'));
   row.groups.forEach((g, gi) => {
-    const color = GROUP_COLORS[gi % GROUP_COLORS.length];
-    const num = (key) => h('input', { type: 'number', min: 1, max: n, value: g[key], onchange: e => { g[key] = clamp(+e.target.value, 1, n); rebuild(); } });
-    tbl.append(h('tr', {},
-      h('td', {}, h('span', { style: `display:inline-block;width:10px;height:10px;border-radius:2px;background:${color};margin-top:6px` })),
-      h('td', {}, num('start')), h('td', {}, num('end')),
-      h('td', {}, h('input', { class: 'title', value: g.title, placeholder: '(no title)', oninput: e => { g.title = e.target.value; change(); } })),
-      h('td', {}, select(['normal', 'pairs', 'mult'], g.kind || 'normal', v => { g.kind = v; change(); })),
+    const num = key => h('input', { type: 'number', min: 1, max: n, value: g[key], onchange: e => { g[key] = clamp(+e.target.value, 1, n); rebuild(); } });
+    det.append(h('div', { class: 'sec' },
+      num('start'), '–', num('end'),
+      h('input', { class: 'title', value: g.title, placeholder: 'section label', oninput: e => { g.title = e.target.value; change(); } }),
+      select(['normal', 'pairs', 'mult'], g.kind || 'normal', v => { g.kind = v; change(); }),
+      select(['', ...data.gear.map(x => x.id)], g.gear || '', v => { g.gear = v || undefined; rebuild(); },
+        id => id ? (data.gear.find(x => x.id === id)?.name || id) : 'gear…'),
+      h('button', { class: 'danger', onclick: () => { row.groups.splice(gi, 1); rebuild(); } }, '×'),
     ));
-    const gearSel = select(['', ...data.gear.map(x => x.id)], g.gear || '', v => { g.gear = v || undefined; rebuild(); },
-      id => id ? (data.gear.find(x => x.id === id)?.name || id) : '— gear —');
-    const ioSel = select(['in', 'out'], g.io || 'in', v => { g.io = v; save(); drawGearUsage(); });
-    tbl.append(h('tr', {}, h('td', {}), h('td', { colspan: 4, class: 'gsub' },
-      gearSel, ' ', ioSel, ' ',
-      h('button', { title: 'Fill title and jack names from the linked gear', disabled: !g.gear, onclick: () => fillFromGear(row, g) }, 'Fill from gear'), ' ',
-      h('button', { title: 'Number these jacks 1, 2, 3…', onclick: () => { for (let i = g.start; i <= g.end; i++) row.jacks[i - 1] = String(i - g.start + 1); rebuild(); } }, '1…n'), ' ',
-      h('button', { title: 'Number these jacks by position in the row', onclick: () => { for (let i = g.start; i <= g.end; i++) row.jacks[i - 1] = String(i); rebuild(); } }, 'Pos #'), ' ',
-      h('button', { onclick: () => { for (let i = g.start; i <= g.end; i++) row.jacks[i - 1] = ''; rebuild(); } }, 'Clear'), ' ',
-      h('button', { class: 'danger', onclick: () => { row.groups.splice(gi, 1); rebuild(); } }, 'Remove'),
-    )));
   });
-  ed.append(tbl);
-  ed.append(h('button', { onclick: () => {
+  det.append(h('button', { onclick: () => {
     const last = Math.max(0, ...row.groups.map(g => g.end));
-    const start = Math.min(n, last + 1);
-    row.groups.push({ start, end: n, title: '', kind: 'normal' });
-    rebuild();
-  } }, '+ Add section'));
-
-  // jacks
-  ed.append(h('h3', {}, 'Jacks'));
-  const grid = h('div', { class: 'jacks' });
-  row.jacks.forEach((label, i) => {
-    grid.append(h('label', { class: 'jack', style: `border-top-color:${groupColorOf(row, i + 1)}` }, String(i + 1),
-      h('input', { value: label, oninput: e => { row.jacks[i] = e.target.value; change(); } })));
-  });
-  ed.append(grid);
-
-  ed.append(h('div', { class: 'row-buttons' },
-    h('button', { disabled: selected === 0, onclick: () => moveRow(-1) }, '↑ Move up'),
-    h('button', { disabled: selected === data.rows.length - 1, onclick: () => moveRow(1) }, '↓ Move down'),
-    h('button', { onclick: () => {
-      const copy = JSON.parse(JSON.stringify(row)); copy.id = uid('r'); copy.name += ' copy';
-      data.rows.splice(selected + 1, 0, copy); printQueue[copy.id] = 1; selected++; rebuild();
-    } }, 'Duplicate'),
-    h('button', { class: 'danger', onclick: () => {
-      if (!confirm(`Delete "${row.name}"?`)) return;
-      data.rows.splice(selected, 1); selected = Math.max(0, selected - 1); rebuild();
-    } }, 'Delete row'),
-  ));
-}
-
-function moveRow(d) {
-  const [r] = data.rows.splice(selected, 1);
-  selected += d;
-  data.rows.splice(selected, 0, r);
-  rebuild();
-}
-
-function fillFromGear(row, g) {
-  const gear = data.gear.find(x => x.id === g.gear);
-  if (!gear) return;
-  const ports = (g.io === 'out' ? gear.outs : gear.ins) || [];
-  g.title = (gear.short || gear.name).toUpperCase() + (ports.length ? '' : '');
-  const n = data.bay.jacksPerRow;
-  if (ports.length) g.end = clamp(g.start + ports.length - 1, g.start, n);
-  for (let i = g.start; i <= g.end; i++) row.jacks[i - 1] = ports[i - g.start] ?? '';
-  rebuild();
+    row.groups.push({ start: Math.min(n, last + 1), end: n, title: '', kind: 'normal' });
+    row._open = true; rebuild();
+  } }, '+ section'));
+  return det;
 }
 
 function select(options, value, onchange, labelOf = x => x) {

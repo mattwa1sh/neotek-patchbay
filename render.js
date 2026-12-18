@@ -36,7 +36,7 @@ function renderStrip(row, s, opts = {}) {
   const ink = opts.ink || '#111';
   const font = s.font;
   const n = row.jacks.length;
-  const hasTitles = row.groups.some(g => g.title && g.title.trim());
+  const hasTitles = !!(row.title && row.title.trim()) || row.groups.some(g => g.title && g.title.trim());
   const tSize = s.titleSize, lSize = s.labelSize;
   const titleY = H * 0.43;
   const labelY = hasTitles ? H * 0.86 : H / 2 + lSize * PT * 0.36;
@@ -50,7 +50,19 @@ function renderStrip(row, s, opts = {}) {
   const inMult = new Set();
   const groups = [...row.groups].sort((a, b) => a.start - b.start);
 
-  groups.forEach((g, gi) => {
+  // Row label: centered over the jacks that aren't in a section.
+  if (row.title) {
+    const free = [];
+    for (let i = 1; i <= n; i++) if (!groups.some(g => i >= g.start && i <= g.end)) free.push(i);
+    const a = free.length ? free[0] : 1, b = free.length ? free[free.length - 1] : n;
+    const x0 = jackX(s, a) - s.pitch / 2, x1 = jackX(s, b) + s.pitch / 2;
+    out.push(textEl(row.title, (x0 + x1) / 2, titleY, tSize, font, (x1 - x0) - 0.04).svg);
+  }
+
+  const divider = x => out.push(`<line x1="${x}" y1="${H * 0.12}" x2="${x}" y2="${H * 0.9}" stroke="${ink}" stroke-width="${lw}"/>`);
+  const drawn = new Set();
+
+  groups.forEach(g => {
     const a = Math.max(1, g.start), b = Math.min(n, g.end);
     if (b < a) return;
     const x0 = jackX(s, a) - s.pitch / 2, x1 = jackX(s, b) + s.pitch / 2;
@@ -58,8 +70,9 @@ function renderStrip(row, s, opts = {}) {
 
     if (g.title) out.push(textEl(g.title, cx, titleY, tSize, font, (x1 - x0) - 0.04).svg);
 
-    if (s.dividers && gi > 0 && x0 > 0.05) {
-      out.push(`<line x1="${x0}" y1="${H * 0.12}" x2="${x0}" y2="${H * 0.9}" stroke="${ink}" stroke-width="${lw}"/>`);
+    if (s.dividers) {
+      if (a > 1 && !drawn.has(a)) { divider(x0); drawn.add(a); }
+      if (b < n && !drawn.has(b + 1)) { divider(x1); drawn.add(b + 1); }
     }
 
     if (g.kind === 'mult') {
